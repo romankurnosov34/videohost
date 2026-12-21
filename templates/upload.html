@@ -1,0 +1,23 @@
+{% extends 'base.html' %}
+{% block content %}
+<form class="panel box upload" method="post" enctype="multipart/form-data">
+    <h1>Новое видео</h1>
+    <input type="hidden" name="token" value="{{ token }}">
+    <label class="drop">
+        <span class="icon">🎬</span>
+        <span id="filename">Нажмите, чтобы выбрать видео (mp4, webm, ogg)</span>
+        <input id="video" name="video" type="file" accept=".mp4,.webm,.ogg" required>
+    </label>
+    <input name="title" placeholder="Название" maxlength="100" required>
+    <textarea name="description" placeholder="Описание" rows="4"></textarea>
+    <button>Загрузить</button>
+</form>
+<script>
+    document.getElementById('video').addEventListener('change', event => {
+        const file = event.target.files[0];
+        if (file) {
+            document.getElementById('filename').textContent = file.name;
+        }
+    });
+</script>
+{% endblock %}

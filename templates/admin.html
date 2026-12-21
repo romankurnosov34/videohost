@@ -1,0 +1,28 @@
+{% extends 'base.html' %}
+{% block content %}
+<h1>Админ-панель</h1>
+<div class="stats">
+    <div class="panel stat"><b>{{ authors|sum(attribute='total') }}</b>всего видео</div>
+    <div class="panel stat"><b>{{ authors|length }}</b>авторов</div>
+    <div class="panel stat"><b>{{ users }}</b>пользователей</div>
+</div>
+<h2>Авторы видео</h2>
+<input id="search" type="search" placeholder="Поиск по логину">
+{% for a in authors %}
+<a class="panel author" href="{{ url_for('admin_user', user_id=a.id) }}">
+    <b>{{ a.login }}</b>
+    <span>Видео: {{ a.total }}</span>
+</a>
+{% else %}
+<p>Видео пока нет.</p>
+{% endfor %}
+<script>
+    const search = document.getElementById('search');
+    search.addEventListener('input', () => {
+        document.querySelectorAll('.author').forEach(item => {
+            const login = item.querySelector('b').textContent.toLowerCase();
+            item.hidden = !login.includes(search.value.toLowerCase());
+        });
+    });
+</script>
+{% endblock %}

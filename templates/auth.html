@@ -1,0 +1,35 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="panel auth">
+    {% for key, title in [('login', 'Вход'), ('register', 'Регистрация')] %}
+    <form class="box" id="{{ key }}" method="post" action="{{ url_for(key) }}" {% if mode != key %}hidden{% endif %}>
+        <h1>{{ title }}</h1>
+        <input type="hidden" name="token" value="{{ token }}">
+        {% if key == 'register' %}
+            <label>Имя <input name="name" value="{{ request.form.name }}" required></label>
+            <label>Почта <input name="email" type="email" value="{{ request.form.email }}" required></label>
+            <label>Логин <input name="login" value="{{ request.form.login }}" required></label>
+            <label>Пароль <input name="password" type="password" minlength="8" placeholder="Буквы и цифры, от 8 символов" required></label>
+            <label>Повторите пароль <input name="confirm" type="password" required></label>
+            <button>Зарегистрироваться</button>
+            <p>Уже есть аккаунт? <a href="{{ url_for('login') }}" data-show="login">Войти</a></p>
+        {% else %}
+            <label>Логин или почта <input name="login" required></label>
+            <label>Пароль <input name="password" type="password" required></label>
+            <button>Войти</button>
+            <p>Нет аккаунта? <a href="{{ url_for('register') }}" data-show="register">Зарегистрироваться</a></p>
+        {% endif %}
+    </form>
+    {% endfor %}
+</div>
+<script>
+    document.querySelectorAll('[data-show]').forEach(link => {
+        link.addEventListener('click', event => {
+            event.preventDefault();
+            document.querySelectorAll('.auth form').forEach(form => {
+                form.hidden = form.id !== link.dataset.show;
+            });
+        });
+    });
+</script>
+{% endblock %}

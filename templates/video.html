@@ -1,0 +1,75 @@
+{% extends 'base.html' %}
+{% block content %}
+<video class="player" src="{{ url_for('video_file', video_id=video.id) }}" controls></video>
+<h1>{{ video.title }}</h1>
+<p>Автор: {{ video.login }}</p>
+<p>{{ video.description }}</p>
+<div class="row">
+    {% for action, label, number, value in [('like', '👍 Нравится', likes, 1), ('dislike', '👎 Не нравится', dislikes, -1)] %}
+    <form class="rate" method="post" action="{{ url_for('rate', video_id=video.id, action=action) }}">
+        <input type="hidden" name="token" value="{{ token }}">
+        <button class="vote {{ 'active' if mine == value }}" data-action="{{ action }}">{{ label }} <b>{{ number }}</b></button>
+    </form>
+    {% endfor %}
+</div>
+<h2>Комментарии</h2>
+{% if not video.comments_on %}
+    <p>Комментарии отключены администратором.</p>
+{% else %}
+    {% if commented %}
+    <p class="message">Вы уже оставили комментарий к этому видео.</p>
+    {% elif g.user %}
+    <form class="box" id="comment" method="post" action="{{ url_for('comment', video_id=video.id) }}">
+        <input type="hidden" name="token" value="{{ token }}">
+        <textarea name="text" placeholder="Ваш комментарий" maxlength="1000" required></textarea>
+        <button>Отправить</button>
+    </form>
+    {% else %}
+    <p><a href="{{ url_for('login') }}">Войдите</a>, чтобы оставить комментарий.</p>
+    {% endif %}
+    <div id="comments"></div>
+    {% for c in comments %}
+    <p><b>{{ c.login }}</b><br>{{ c.text }}</p>
+    {% endfor %}
+{% endif %}
+<script>
+    const commentForm = document.getElementById('comment');
+    if (commentForm) {
+        commentForm.addEventListener('submit', async event => {
+            event.preventDefault();
+            const response = await fetch(commentForm.action, { method: 'POST', body: new FormData(commentForm) });
+            if (response.redirected) {
+                location.href = response.url;
+                return;
+            }
+            if (!response.ok) {
+                alert('Не удалось отправить комментарий');
+                return;
+            }
+            const data = await response.json();
+            const item = document.createElement('p');
+            const author = document.createElement('b');
+            author.textContent = data.login;
+            item.append(author, document.createElement('br'), data.text);
+            document.getElementById('comments').prepend(item);
+            commentForm.outerHTML = '<p class="message">Комментарий добавлен.</p>';
+        });
+    }
+    document.querySelectorAll('.rate').forEach(form => {
+        form.addEventListener('submit', async event => {
+            event.preventDefault();
+            const response = await fetch(form.action, { method: 'POST', body: new FormData(form) });
+            if (response.redirected || !response.ok) {
+                location.href = response.url;
+                return;
+            }
+            const data = await response.json();
+            document.querySelectorAll('.vote').forEach(button => {
+                const action = button.dataset.action;
+                button.querySelector('b').textContent = data[action];
+                button.classList.toggle('active', data.mine === (action === 'like' ? 1 : -1));
+            });
+        });
+    });
+</script>
+{% endblock %}

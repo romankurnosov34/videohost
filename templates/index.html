@@ -1,0 +1,16 @@
+{% extends 'base.html' %}
+{% block content %}
+<h1>Все видео</h1>
+<div class="grid">
+    {% for v in videos %}
+    <a class="card" href="{{ url_for('watch', video_id=v.id) }}">
+        <video src="{{ url_for('video_file', video_id=v.id) }}" preload="metadata" muted></video>
+        <b>{{ v.title }}</b>
+        <span>{{ v.login }}</span>
+        {% if g.user and g.user.role == 'admin' %}<span class="badge {{ v.status }}">{{ statuses[v.status] }}</span>{% endif %}
+    </a>
+    {% else %}
+    <p>Пока нет ни одного видео.</p>
+    {% endfor %}
+</div>
+{% endblock %}

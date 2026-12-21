@@ -1,0 +1,26 @@
+{% extends 'base.html' %}
+{% block content %}
+<p><a href="{{ url_for('admin') }}">Назад к авторам</a></p>
+<h1>Видео пользователя {{ author.login }}</h1>
+{% for v in videos %}
+<div class="panel item">
+    <video src="{{ url_for('video_file', video_id=v.id) }}" preload="metadata" muted></video>
+    <div>
+        <a href="{{ url_for('watch', video_id=v.id) }}">{{ v.title }}</a>
+        <p><span class="badge {{ v.status }}">{{ statuses[v.status] }}</span></p>
+    </div>
+    <form class="box" method="post" action="{{ url_for('restrict', video_id=v.id) }}">
+        <input type="hidden" name="token" value="{{ token }}">
+        <select name="status">
+            {% for key, name in statuses.items() %}
+            <option value="{{ key }}" {% if v.status == key %}selected{% endif %}>{{ name }}</option>
+            {% endfor %}
+        </select>
+        <label class="check"><input type="checkbox" name="comments_on" {% if v.comments_on %}checked{% endif %}> Комментарии включены</label>
+        <button>Сохранить</button>
+    </form>
+</div>
+{% else %}
+<p>У пользователя нет видео.</p>
+{% endfor %}
+{% endblock %}
